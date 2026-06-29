@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Post - Vulnerable Blog</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <div class="container">
+        <div class="auth-box auth-box-wide">
+            <h1>Create New Post</h1>
+            
+            <% if (error) { %>
+                <div class="error-message">
+                    <%= error %>
+                </div>
+            <% } %>
+            
+            <form action="/posts/create" method="POST">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                <div class="form-group">
+                    <label for="title">Title:</label>
+                    <input type="text" id="title" name="title" minlength="1" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="content">Content:</label>
+                    <textarea id="content" name="content" rows="10" minlength="1" required></textarea>
+                </div>
+                
+                <button type="submit" class="btn">Create Post</button>
+            </form>
+            
+            <p class="auth-link">
+                <a href="/dashboard">Back to Dashboard</a>
+            </p>
+        </div>
+    </div>
+    
+    <% 
+    const pageName = 'Create Post';
+    const hints = `
+        <div class="hint-section">
+            <h4>xss prevention with dompurify</h4>
+            <p><strong>why script injection fails:</strong> server-side html sanitization with dompurify library.</p>
+            <p>before saving to database, content is sanitized:</p>
+            <pre>const sanitized = DOMPurify.sanitize(content, {
+    ALLOWED_TAGS: ['p', 'br', 'strong', 'em', 'u', 'h1', 'h2', 'h3'],
+    ALLOWED_ATTR: []
+});</pre>
+            <p>this removes all &lt;script&gt;, &lt;iframe&gt;, &lt;img onerror&gt;, and other dangerous tags.</p>
+            <p>only safe formatting tags are allowed - no javascript can execute.</p>
+        </div>
+        
+        <div class="hint-section">
+            <h4>csrf protection</h4>
+            <p><strong>why csrf attacks fail:</strong> synchronizer token pattern implementation.</p>
+            <p>the form includes a hidden csrf token:</p>
+            <pre>&lt;input type="hidden" name="_csrf" value="unique-token"&gt;</pre>
+            <p>server validates this token matches the session. external sites can't get this token due to same-origin policy.</p>
+            <p>attackers can't create forms that post to this endpoint from their malicious sites.</p>
+        </div>
+        
+        <div class="hint-section">
+            <h4>content security policy (csp)</h4>
+            <p><strong>defense in depth:</strong> even if xss bypasses sanitization, csp headers block execution:</p>
+            <pre>Content-Security-Policy: default-src 'self'; script-src 'self'</pre>
+            <p>inline scripts and external scripts are blocked by the browser.</p>
+        </div>
+        
+        <div class="hint-section">
+            <h4>input validation</h4>
+            <p><strong>protection:</strong> server-side validation ensures title and content are not empty.</p>
+            <p>prevents creation of malformed posts.</p>
+        </div>
+        
+        <div class="hint-success">
+            <strong>security:</strong> layered defenses (sanitization + output encoding + csp + csrf) protect against injection attacks.
+        </div>
+    `;
+    %>
+    <%- include('partials/hint-button', { pageName, hints }) %>
+</body>
+</html>

@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Upload File - Vulnerable Blog</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <div class="container">
+        <div class="auth-box">
+            <h1>Upload File</h1>
+            
+            <% if (error) { %>
+                <div class="error-message">
+                    <%= error %>
+                </div>
+            <% } %>
+            
+            <% if (success) { %>
+                <div class="success-message">
+                    <%= success %>
+                </div>
+            <% } %>
+            
+            <form action="/upload" method="POST" enctype="multipart/form-data">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                <div class="form-group">
+                    <label for="file">Choose file:</label>
+                    <input type="file" id="file" name="file" required>
+                </div>
+                
+                <button type="submit" class="btn">Upload</button>
+            </form>
+            
+            <p class="auth-link">
+                <a href="/upload/gallery">View Gallery</a> | 
+                <a href="/dashboard">Back to Dashboard</a>
+            </p>
+        </div>
+    </div>
+    
+    <% 
+    const pageName = 'File Upload';
+    const hints = `
+        <div class="hint-section">
+            <h4>file type validation</h4>
+            <p><strong>why malicious uploads fail:</strong> strict mime type validation allows only images (jpeg, png, gif) and pdfs.</p>
+        </div>
+        
+        <div class="hint-section">
+            <h4>file size limits</h4>
+            <p><strong>protection:</strong> maximum file size enforced (5mb) prevents dos attacks.</p>
+        </div>
+        
+        <div class="hint-section">
+            <h4>filename sanitization</h4>
+            <p><strong>why path traversal fails:</strong> filenames are sanitized and stored with random names preventing directory traversal.</p>
+        </div>
+        
+        <div class="hint-success">
+            <strong>security:</strong> file uploads are restricted and validated.
+        </div>
+    `;
+    %>
+    <%- include('partials/hint-button', { pageName, hints }) %>
+</body>
+</html>

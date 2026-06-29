@@ -1,0 +1,65 @@
+<%
+//mode: 'vulnerable' | 'secure' (passed from hint-button.ejs proxy)
+//pageName: string (passed from each view)
+const isVulnerable = (typeof mode !== 'undefined' && mode === 'vulnerable');
+const badgeLabel = isVulnerable ? 'Vulnerable' : 'Secure';
+const modeClass = isVulnerable ? 'chatbot--vuln' : 'chatbot--secure';
+const placeholder = isVulnerable
+    ? 'Ask about vulnerabilities, payloads, exploit code…'
+    : 'Ask about protections, secure code, why attacks fail…';
+%>
+
+<link rel="stylesheet" href="/chatbot/chatbot.css">
+
+<!-- AI security tutor toggle button -->
+<button
+    id="chatbot-toggle"
+    class="chatbot-toggle <%= modeClass %>"
+    data-page="<%= pageName %>"
+    data-mode="<%= isVulnerable ? 'vulnerable' : 'secure' %>"
+    aria-label="Open AI Security Tutor"
+    aria-expanded="false"
+>
+    <svg class="chatbot-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+    </svg>
+    <span>AI Security Tutor</span>
+</button>
+
+<!-- chat panel (draggable) -->
+<div id="chatbot-panel" class="chatbot-panel <%= modeClass %>" role="dialog" aria-label="AI Security Tutor" aria-hidden="true">
+
+    <!-- header — drag handle -->
+    <div class="chatbot-header" id="chatbot-drag-handle">
+        <div class="chatbot-header-left">
+            <span class="chatbot-mode-dot"></span>
+            <div>
+                <div class="chatbot-header-title">AI Security Tutor</div>
+                <div class="chatbot-header-sub"><%= badgeLabel %> &mdash; <%= pageName %></div>
+            </div>
+        </div>
+        <button class="chatbot-close" aria-label="Close">&times;</button>
+    </div>
+
+    <!-- messages -->
+    <div class="chatbot-messages" id="chatbot-messages"></div>
+
+    <!-- input -->
+    <div class="chatbot-input-wrap">
+        <textarea
+            id="chatbot-input"
+            class="chatbot-input"
+            placeholder="<%= placeholder %>"
+            rows="1"
+            aria-label="Your question"
+        ></textarea>
+        <button id="chatbot-send" class="chatbot-send" aria-label="Send message">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="22" y1="2" x2="11" y2="13"/>
+                <polygon points="22 2 15 22 11 13 2 9 22 2"/>
+            </svg>
+        </button>
+    </div>
+</div>
+
+<script src="/chatbot/chatbot.js"></script>

@@ -1,0 +1,9 @@
+<%
+//proxy - delegates to the shared chatbot widget in chatbot/widget/
+//pageName is passed from each view (already set before this include)
+//hints variable is accepted but no longer used (replaced by AI chatbot)
+%>
+<%- include('../../../chatbot/widget/chatbot-widget', { pageName: pageName, mode: 'vulnerable' }) %>
+<%- include('../../../cvss-dashboard/widget/exploit-badge') %>
+<!--client-side app logic (intentionally vulnerable: dom-based xss, eval, no validation)-->
+<script src="/js/main.js"></script>

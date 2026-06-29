@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Panel - Vulnerable Blog</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1>Admin Panel</h1>
+            <div class="user-info">
+                <a href="/dashboard" class="btn btn-small">Back to Dashboard</a>
+            </div>
+        </header>
+
+        <main class="main-content">
+            <h2>All Users</h2>
+            <% if (users && users.length > 0) { %>
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Username</th>
+                            <th>Email</th>
+                            <th>Role</th>
+                            <th>Created</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% users.forEach(function(user) { %>
+                            <tr>
+                                <td><%= user.id %></td>
+                                <td><a href="/profile/<%= user.username %>"><%= user.username %></a></td>
+                                <td><%= user.email %></td>
+                                <td><%= user.role %></td>
+                                <td><%= new Date(user.created_at).toLocaleDateString() %></td>
+                            </tr>
+                        <% }); %>
+                    </tbody>
+                </table>
+            <% } else { %>
+                <p class="no-posts">No users found.</p>
+            <% } %>
+
+            <h2 class="admin-section-title">All Posts</h2>
+            <% if (posts && posts.length > 0) { %>
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Title</th>
+                            <th>Author</th>
+                            <th>Created</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <% posts.forEach(function(post) { %>
+                            <tr>
+                                <td><%= post.id %></td>
+                                <td>
+                                    <a href="/posts/view/<%= post.id %>"><%= post.title %></a>
+                                </td>
+                                <td><%= post.username %></td>
+                                <td><%= new Date(post.created_at).toLocaleDateString() %></td>
+                                <td>
+                                    <form action="/posts/delete/<%= post.id %>" method="POST" class="form-inline" onsubmit="return confirm('Are you sure you want to delete this post?');">
+                                        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                                        <button type="submit" class="btn btn-small btn-danger">Delete</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        <% }); %>
+                    </tbody>
+                </table>
+            <% } else { %>
+                <p class="no-posts">No posts found.</p>
+            <% } %>
+        </main>
+    </div>
+
+    <%
+    const pageName = 'Admin Panel';
+    const hints = `
+        <div class="hint-section">
+            <h4>role-based authorization</h4>
+            <p><strong>why regular users can't access:</strong> strict role checking in middleware checks if user has admin role.</p>
+            <p>only users with role = 'admin' in database can access this page.</p>
+        </div>
+
+        <div class="hint-section">
+            <h4>audit logging</h4>
+            <p><strong>protection:</strong> all admin actions are logged including user id, action, ip address, and timestamp.</p>
+        </div>
+
+        <div class="hint-success">
+            <strong>security:</strong> admin panel requires proper authentication and authorization.
+        </div>
+    `;
+    %>
+    <%- include('partials/hint-button', { pageName, hints }) %>
+</body>
+</html>

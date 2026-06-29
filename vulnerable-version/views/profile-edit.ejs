@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Profile</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <div class="container">
+        <div class="auth-box">
+            <h1>Edit Profile</h1>
+            
+            <% if (error) { %>
+                <div class="error-message">
+                    <%= error %>
+                </div>
+            <% } %>
+            
+            <form action="/profile/<%= user.username %>/edit" method="POST">
+                <div class="form-group">
+                    <label for="username">Username:</label>
+                    <input type="text" id="username" name="username" value="<%= user.username %>" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="email">Email:</label>
+                    <input type="email" id="email" name="email" value="<%= user.email %>" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="password">New Password (leave blank to keep current):</label>
+                    <input type="password" id="password" name="password">
+                </div>
+                
+                <button type="submit" class="btn">Update Profile</button>
+            </form>
+            
+            <p class="auth-link">
+                <a href="/profile/<%= user.username %>">Cancel</a>
+            </p>
+        </div>
+    </div>
+    
+    <% 
+    const pageName = 'Edit Profile';
+    const hints = `
+        <div class="hint-section">
+            <h4>idor - edit other users</h4>
+            <p>you can edit other users' profiles by manipulating the form or intercepting requests.</p>
+            <p><strong>exploit:</strong> use browser dev tools to change the user id in the form before submitting.</p>
+        </div>
+        
+        <div class="hint-section">
+            <h4>no csrf protection</h4>
+            <p>attackers can change your email/password through a malicious page.</p>
+        </div>
+        
+        <div class="hint-section">
+            <h4>no password confirmation</h4>
+            <p>can change email without entering current password.</p>
+            <p>account takeover is easier if attacker gains temporary access.</p>
+        </div>
+    `;
+    %>
+    <%- include('partials/hint-button', { pageName, hints }) %>
+</body>
+</html>

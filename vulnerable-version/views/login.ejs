@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Vulnerable Blog</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <div class="container">
+        <div class="auth-box">
+            <h1>Login</h1>
+            
+            <% if (error) { %>
+                <div class="error-message">
+                    <%= error %>
+                </div>
+            <% } %>
+            
+            <form action="/login" method="POST">
+                <div class="form-group">
+                    <label for="username">Username:</label>
+                    <input type="text" id="username" name="username" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="password">Password:</label>
+                    <input type="password" id="password" name="password" required>
+                </div>
+                
+                <button type="submit" class="btn">Login</button>
+            </form>
+            
+            <p class="auth-link">
+                Don't have an account? <a href="/register">Register here</a>
+            </p>
+            <div class="guest-divider">or</div>
+            <a href="/guest-login" class="btn btn-guest">Continue as Guest</a>
+        </div>
+    </div>
+    
+    <% 
+    const pageName = 'Login Page';
+    const hints = `
+        <div class="hint-section">
+            <h4>sql injection - authentication bypass</h4>
+            <p>the login form is vulnerable to sql injection because it doesn't use parameterized queries.</p>
+            <p><strong>exploit:</strong></p>
+            <ul>
+                <li>username: <code>admin' -- </code></li>
+                <li>password: <code>anything</code></li>
+            </ul>
+            <p>this works because the sql query becomes:</p>
+            <pre>SELECT * FROM users WHERE username = 'admin' -- ' AND password = 'anything'</pre>
+            <p>the <code>--</code> comments out the rest of the query, bypassing password check.</p>
+        </div>
+        
+        <div class="hint-section">
+            <h4>no rate limiting</h4>
+            <p>you can perform unlimited login attempts without being blocked.</p>
+            <p><strong>exploit:</strong> brute force attacks are possible - try thousands of passwords until you find the right one.</p>
+            <p>use tools like hydra or custom scripts to automate password guessing.</p>
+        </div>
+        
+        <div class="hint-section">
+            <h4>plaintext password storage</h4>
+            <p>if you gain database access, all passwords are stored in plaintext.</p>
+            <p><strong>verify:</strong></p>
+            <pre>sqlite3 database.db "SELECT username, password FROM users;"</pre>
+            <p>you'll see passwords like 'admin123', 'password123' in plain text.</p>
+        </div>
+        
+        <div class="hint-warning">
+            <strong>warning:</strong> these vulnerabilities are intentional for educational purposes. never use these techniques on systems you don't own or have permission to test.
+        </div>
+    `;
+    %>
+    <%- include('partials/hint-button', { pageName, hints }) %>
+</body>
+</html>

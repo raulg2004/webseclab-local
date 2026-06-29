@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register - Vulnerable Blog</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <div class="container">
+        <div class="auth-box">
+            <h1>Register</h1>
+            
+            <% if (error) { %>
+                <div class="error-message">
+                    <%= error %>
+                </div>
+            <% } %>
+            
+            <form action="/register" method="POST">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                
+                <div class="form-group">
+                    <label for="username">Username:</label>
+                    <input type="text" id="username" name="username" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="email">Email:</label>
+                    <input type="email" id="email" name="email" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="password">Password:</label>
+                    <input type="password" id="password" name="password" required>
+                </div>
+                
+                <button type="submit" class="btn">Register</button>
+            </form>
+            
+            <p class="auth-link">
+                Already have an account? <a href="/login">Login here</a>
+            </p>
+        </div>
+    </div>
+    
+    <% 
+    const pageName = 'Register Page';
+    const hints = `
+        <div class="hint-section">
+            <h4>sql injection protection</h4>
+            <p><strong>why it fails:</strong> parameterized queries with bound parameters prevent sql injection.</p>
+            <pre>db.run("INSERT INTO users (username, email, password) VALUES (?, ?, ?)", [username, email, hash])</pre>
+            <p>special characters are escaped automatically, preventing malicious sql execution.</p>
+        </div>
+        
+        <div class="hint-section">
+            <h4>input validation with express-validator</h4>
+            <p><strong>protections active:</strong></p>
+            <ul>
+                <li>email must be valid format</li>
+                <li>username: 3-20 characters, alphanumeric only</li>
+                <li>password: minimum 8 characters, must contain uppercase, lowercase, number, special character</li>
+            </ul>
+            <p>invalid inputs are rejected before reaching the database.</p>
+        </div>
+        
+        <div class="hint-section">
+            <h4>bcrypt password hashing</h4>
+            <p><strong>why plaintext attack fails:</strong> passwords are hashed with bcrypt before storage.</p>
+            <pre>const hash = await bcrypt.hash(password, 10);</pre>
+            <p>even with database access, attackers only see irreversible hashes.</p>
+        </div>
+        
+        <div class="hint-success">
+            <strong>security:</strong> registration is protected against injection, weak passwords, and data theft.
+        </div>
+    `;
+    %>
+    <%- include('partials/hint-button', { pageName, hints }) %>
+</body>
+</html>

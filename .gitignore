@@ -1,0 +1,27 @@
+# secrets — never commit these
+.env
+**/.env
+
+# dependencies (run `npm install` to recreate)
+node_modules/
+**/node_modules/
+
+# local databases / uploads / logs (recreated on first run)
+**/db/*.db
+**/db/*.sqlite
+**/uploads/*
+!**/uploads/.gitkeep
+**/logs/*
+
+# large model artifacts — too big for git (see README: use OpenRouter or build it yourself)
+*.gguf
+
+# python cache
+**/__pycache__/
+
+# local AI launch script (may contain a shared secret)
+chatbot/model/run-ai.sh
+
+# misc
+.DS_Store
+**/.DS_Store

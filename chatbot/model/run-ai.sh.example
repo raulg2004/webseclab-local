@@ -1,0 +1,35 @@
+#!/bin/bash
+#brings up the self-hosted AI tutor on this machine and exposes it to the live site through the Cloudflare tunnel
+#template: copy to run-ai.sh and fill in your own secret + python path.
+#cp run-ai.sh.example run-ai.sh
+
+set -e
+HERE="$(cd "$(dirname "$0")" && pwd)"
+
+#must match LOCAL_MODEL_SECRET in the server's .env (use a long random string)
+export CHATBOT_SECRET="change-me-to-a-long-random-string"
+export OLLAMA_MODEL="webseclab-tutor"
+export QUANTIZE="1"
+#path to your python3 (e.g. the one with the project's pip packages installed)
+PY="python3"
+
+#1. to make sure Ollama is up (brew service normally handles this)
+curl -s --max-time 3 http://localhost:11434/api/tags >/dev/null 2>&1 || brew services start ollama
+
+#2. start serve.py (RAG + Ollama) if not already running
+if ! curl -s --max-time 3 http://localhost:5001/health >/dev/null 2>&1; then
+  echo "starting serve.py..."
+  ( cd "$HERE" && nohup "$PY" serve.py > /tmp/serve_ai.log 2>&1 & )
+  until curl -s --max-time 3 http://localhost:5001/health >/dev/null 2>&1; do sleep 2; done
+fi
+echo "serve.py: up"
+
+#3. start the Cloudflare tunnel if not already running
+if ! pgrep -f "cloudflared tunnel run webseclab-ai" >/dev/null 2>&1; then
+  echo "starting cloudflare tunnel..."
+  nohup cloudflared tunnel run webseclab-ai > /tmp/cf_named.log 2>&1 &
+  sleep 5
+fi
+echo "tunnel: up  ->  https://ai.webseclab.xyz"
+
+echo "AI tutor is live. Test:  curl https://ai.webseclab.xyz/health"

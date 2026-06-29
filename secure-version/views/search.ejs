@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Search - Vulnerable Blog</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1>Search Posts</h1>
+            <div class="user-info">
+                <a href="/dashboard" class="btn btn-small">Back to Dashboard</a>
+            </div>
+        </header>
+
+        <main class="main-content">
+            <form action="/search" method="GET" class="search-form">
+                <div class="form-group">
+                    <label for="keyword">Search:</label>
+                    <input type="text" id="keyword" name="keyword" value="<%= keyword %>" placeholder="Enter keyword...">
+                </div>
+                <button type="submit" class="btn">Search</button>
+            </form>
+
+            <% if (keyword) { %>
+                <h2>Results for "<%= keyword %>"</h2>
+                <% if (results && results.length > 0) { %>
+                    <div class="posts-list">
+                        <% results.forEach(function(post) { %>
+                            <div class="post-card">
+                                <h3><a href="/posts/view/<%= post.id %>"><%= post.title %></a></h3>
+                                <div class="post-meta">
+                                    By <a href="/profile/<%= post.username %>"><%= post.username %></a> 
+                                    on <%= new Date(post.created_at).toLocaleDateString() %>
+                                </div>
+                                <div class="post-content">
+                                    <%- post.content.substring(0, 200) %>
+                                    <% if (post.content.length > 200) { %>...
+                                        <a href="/posts/view/<%= post.id %>">Read more</a>
+                                    <% } %>
+                                </div>
+                            </div>
+                        <% }); %>
+                    </div>
+                <% } else { %>
+                    <p class="no-posts">No posts found matching your search.</p>
+                <% } %>
+            <% } %>
+        </main>
+    </div>
+    
+    <% 
+    const pageName = 'Search';
+    const hints = `
+        <div class="hint-section">
+            <h4>sql injection prevention</h4>
+            <p><strong>why sql injection fails:</strong> all database queries use parameterized statements.</p>
+            <p>the search query is implemented as:</p>
+            <pre>SELECT * FROM posts WHERE title LIKE ? OR content LIKE ?
+params: [pattern, pattern]</pre>
+            <p>attempting <code>' OR '1'='1</code> in the search box just searches for that exact string - it's safely escaped by the database driver.</p>
+            <p>the <code>?</code> placeholders prevent any user input from being interpreted as sql code.</p>
+        </div>
+        
+        <div class="hint-section">
+            <h4>reflected xss prevention</h4>
+            <p><strong>why xss fails:</strong> search keywords are html-escaped before being displayed in results.</p>
+            <p>using <code>&lt;%= searchQuery %&gt;</code> instead of <code>&lt;%- searchQuery %&gt;</code> converts dangerous characters:</p>
+            <pre>&lt;script&gt; becomes &amp;lt;script&amp;gt;
+&lt;img src=x onerror=...&gt; becomes &amp;lt;img src=x...</pre>
+            <p>these are displayed as text, not executed as html/javascript.</p>
+        </div>
+        
+        <div class="hint-section">
+            <h4>input validation</h4>
+            <p><strong>protection:</strong> search terms are validated and sanitized on the server side.</p>
+            <p>extremely long inputs are rejected to prevent dos attacks.</p>
+        </div>
+        
+        <div class="hint-section">
+            <h4>error handling</h4>
+            <p><strong>protection:</strong> generic error messages prevent information disclosure.</p>
+            <p>database errors don't reveal table names, column names, or query structure to attackers.</p>
+        </div>
+        
+        <div class="hint-success">
+            <strong>security:</strong> search implements multiple defensive layers against sql injection and xss attacks.
+        </div>
+    `;
+    %>
+    <%- include('partials/hint-button', { pageName, hints }) %>
+</body>
+</html>

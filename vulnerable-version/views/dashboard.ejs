@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Vulnerable Blog</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1>Vulnerable Blog Dashboard</h1>
+            <div class="user-info">
+                <span>Welcome, <strong><%= user.username %></strong>!</span>
+                <% if (isAdmin) { %>
+                    <span class="admin-badge">Admin</span>
+                <% } %>
+                <a href="/logout" class="btn btn-small">Logout</a>
+            </div>
+        </header>
+
+        <nav class="nav">
+            <a href="/dashboard">Home</a>
+            <a href="/posts/create">New Post</a>
+            <a href="/profile/<%= user.username %>">My Profile</a>
+            <a href="/upload">Upload File</a>
+            <a href="/upload/gallery">Gallery</a>
+            <a href="/search">Search</a>
+            <a href="/exploit-log" class="exploit-log-link">
+                Exploit Log<% if (typeof exploitCount !== 'undefined' && exploitCount > 0) { %> (<%= exploitCount %>)<% } %>
+            </a>
+            <% if (isAdmin) { %>
+                <a href="/admin">Admin Panel</a>
+            <% } %>
+        </nav>
+
+        <main class="main-content">
+            <h2>Recent Posts</h2>
+            
+            <% if (posts && posts.length > 0) { %>
+                <div class="posts-list">
+                    <% posts.forEach(function(post) { %>
+                        <div class="post-card">
+                            <h3><a href="/posts/<%= post.id %>"><%= post.title %></a></h3>
+                            <div class="post-meta">
+                                By <a href="/profile/<%= post.username %>"><%= post.username %></a> 
+                                on <%= new Date(post.created_at).toLocaleDateString('ro-RO') %>
+                            </div>
+                            <div class="post-content">
+                                <%- post.content.substring(0, 200) %>
+                                <% if (post.content.length > 200) { %>...
+                                    <a href="/posts/<%= post.id %>">Read more</a>
+                                <% } %>
+                            </div>
+                        </div>
+                    <% }); %>
+                </div>
+            <% } else { %>
+                <p class="no-posts">No posts yet. Be the first to create one!</p>
+            <% } %>
+        </main>
+    </div>
+    
+    <% 
+    const pageName = 'Dashboard';
+    const hints = `
+        <div class="hint-section">
+            <h4>xss (cross-site scripting)</h4>
+            <p>post content is rendered without sanitization using &lt;%- %&gt; instead of &lt;%= %&gt;.</p>
+            <p><strong>exploit:</strong> create a post with malicious javascript:</p>
+            <pre>&lt;script&gt;alert('XSS Attack!');&lt;/script&gt;
+&lt;img src=x onerror="alert('XSS')"&gt;
+&lt;iframe src="javascript:alert('XSS')"&gt;&lt;/iframe&gt;</pre>
+            <p>this javascript will execute for anyone viewing the post.</p>
+        </div>
+        
+        <div class="hint-section">
+            <h4>broken access control</h4>
+            <p>there's no proper authorization check - any logged-in user can access any page.</p>
+            <p><strong>exploit:</strong> regular users can access <code>/admin</code> panel by directly navigating to the url.</p>
+        </div>
+        
+        <div class="hint-warning">
+            <strong>warning:</strong> do not use xss exploits on real systems.
+        </div>
+    `;
+    %>
+    <%- include('partials/hint-button', { pageName, hints }) %>
+</body>
+</html>

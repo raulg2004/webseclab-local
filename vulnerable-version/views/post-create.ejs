@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Post - Vulnerable Blog</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <div class="container">
+        <div class="auth-box" style="max-width: 800px;">
+            <h1>Create New Post</h1>
+            
+            <% if (error) { %>
+                <div class="error-message">
+                    <%= error %>
+                </div>
+            <% } %>
+            
+            <form action="/posts/create" method="POST">
+                <div class="form-group">
+                    <label for="title">Title:</label>
+                    <input type="text" id="title" name="title" minlength="1" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="content">Content:</label>
+                    <textarea id="content" name="content" rows="10" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px;" minlength="1" required></textarea>
+                </div>
+                
+                <button type="submit" class="btn">Create Post</button>
+            </form>
+            
+            <p class="auth-link">
+                <a href="/dashboard">Back to Dashboard</a>
+            </p>
+        </div>
+    </div>
+    
+    <% 
+    const pageName = 'Create Post';
+    const hints = `
+        <div class="hint-section">
+            <h4>stored xss (cross-site scripting)</h4>
+            <p>post title and content are not sanitized before storage or display.</p>
+            <p><strong>exploit - inject javascript in title:</strong></p>
+            <pre>&lt;script&gt;alert('XSS in title')&lt;/script&gt;</pre>
+            <p><strong>exploit - inject javascript in content:</strong></p>
+            <pre>&lt;img src=x onerror="fetch('/admin').then(r=&gt;r.text()).then(d=&gt;alert(d))"&gt;
+&lt;iframe src="javascript:alert(document.cookie)"&gt;&lt;/iframe&gt;</pre>
+            <p>this will execute when anyone views the post.</p>
+        </div>
+        
+        <div class="hint-section">
+            <h4>no csrf protection</h4>
+            <p>attackers can create posts on behalf of logged-in users.</p>
+            <p><strong>exploit:</strong> create a malicious page that submits the form automatically:</p>
+            <pre>&lt;form action="http://localhost:3001/posts/create" method="POST"&gt;
+    &lt;input name="title" value="Hacked"&gt;
+    &lt;input name="content" value="You've been hacked"&gt;
+&lt;/form&gt;
+&lt;script&gt;document.forms[0].submit()&lt;/script&gt;</pre>
+        </div>
+        
+        <div class="hint-warning">
+            <strong>warning:</strong> xss attacks can steal cookies, sessions, and user data.
+        </div>
+    `;
+    %>
+    <%- include('partials/hint-button', { pageName, hints }) %>
+</body>
+</html>

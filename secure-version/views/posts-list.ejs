@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>All Posts - Vulnerable Blog</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1>All Posts</h1>
+            <div class="user-info">
+                <a href="/dashboard" class="btn btn-small">Back to Dashboard</a>
+            </div>
+        </header>
+
+        <main class="main-content">
+            <% if (posts && posts.length > 0) { %>
+                <div class="posts-list">
+                    <% posts.forEach(function(post) { %>
+                        <div class="post-card">
+                            <h3><a href="/posts/view/<%= post.id %>"><%= post.title %></a></h3>
+                            <div class="post-meta">
+                                By <a href="/profile/<%= post.username %>"><%= post.username %></a> 
+                                on <%= new Date(post.created_at).toLocaleDateString('ro-RO') %>
+                            </div>
+                            <div class="post-content">
+                                <%- post.content.substring(0, 200) %>
+                                <% if (post.content.length > 200) { %>...<% } %>
+                            </div>
+                            <% if (post.content.length > 200) { %>
+                                <div class="read-more-link">
+                                    <a href="/posts/view/<%= post.id %>">Read more</a>
+                                </div>
+                            <% } %>
+                        </div>
+                    <% }); %>
+                </div>
+            <% } else { %>
+                <p class="no-posts">No posts yet.</p>
+            <% } %>
+        </main>
+    </div>
+    
+    <% 
+    const pageName = 'All Posts';
+    const hints = `
+        <div class="hint-section">
+            <h4>xss protection</h4>
+            <p><strong>why xss fails:</strong> all post content properly escaped preventing script execution.</p>
+        </div>
+        
+        <div class="hint-section">
+            <h4>content security policy</h4>
+            <p><strong>protection:</strong> csp headers block inline scripts and restrict resource loading.</p>
+        </div>
+        
+        <div class="hint-success">
+            <strong>security:</strong> post listings are protected against xss attacks.
+        </div>
+    `;
+    %>
+    <%- include('partials/hint-button', { pageName, hints }) %>
+</body>
+</html>

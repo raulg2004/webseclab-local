@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Error - Vulnerable Blog</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <div class="container">
+        <div class="error-box">
+            <h1>Oops! Something went wrong</h1>
+            
+            <div class="error-details">
+                <h2><%= message %></h2>
+                <% if (error && error.status) { %>
+                    <p class="error-code">Error Code: <%= error.status %></p>
+                <% } %>
+            </div>
+            
+            <p class="error-link">
+                <a href="/" class="btn">Go back to home</a>
+            </p>
+        </div>
+    </div>
+</body>
+</html>

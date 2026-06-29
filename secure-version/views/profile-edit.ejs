@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Profile</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <div class="container">
+        <div class="auth-box">
+            <h1>Edit Profile</h1>
+            
+            <% if (error) { %>
+                <div class="error-message">
+                    <%= error %>
+                </div>
+            <% } %>
+            
+            <form action="/profile/<%= user.username %>/edit" method="POST">
+                <div class="form-group">
+                    <label for="username">Username:</label>
+                    <input type="text" id="username" name="username" value="<%= user.username %>" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="email">Email:</label>
+                    <input type="email" id="email" name="email" value="<%= user.email %>" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="password">New Password (leave blank to keep current):</label>
+                    <input type="password" id="password" name="password">
+                </div>
+                
+                <button type="submit" class="btn">Update Profile</button>
+            </form>
+            
+            <p class="auth-link">
+                <a href="/profile/<%= user.username %>">Cancel</a>
+            </p>
+        </div>
+    </div>
+    
+    <% 
+    const pageName = 'Edit Profile';
+    const hints = `
+        <div class="hint-section">
+            <h4>ownership verification prevents idor</h4>
+            <p><strong>why you can't edit other profiles:</strong> server validates ownership before allowing changes.</p>
+            <p>the middleware checks:</p>
+            <pre>if (user.id !== req.session.userId) {
+    return res.status(403).render('error', {
+        message: 'Access denied - You can only edit your own profile'
+    });
+}</pre>
+            <p>even if you change the url to <code>/profile/admin/edit</code>, the server ensures you can only edit YOUR profile.</p>
+            <p>session id is verified against the profile owner's id.</p>
+        </div>
+        
+        <div class="hint-section">
+            <h4>csrf protection</h4>
+            <p><strong>why csrf fails:</strong> profile edit form requires valid csrf token.</p>
+            <p>attackers can't create malicious pages that change your email/password when you visit them.</p>
+            <p>the token is tied to your session and changes frequently.</p>
+        </div>
+        
+        <div class="hint-section">
+            <h4>password security</h4>
+            <p><strong>protection:</strong> when changing password:</p>\n            <ul>\n                <li>strength validation: min 8 chars, uppercase, lowercase, number, special character</li>\n                <li>immediate bcrypt hashing before storage</li>\n                <li>old password is never returned from database</li>\n            </ul>\n        </div>\n        \n        <div class=\"hint-section\">\n            <h4>input validation</h4>\n            <p><strong>protection:</strong> email format validated server-side using express-validator.</p>\n            <p>malformed emails are rejected before database update.</p>\n        </div>\n        \n        <div class=\"hint-success\">\n            <strong>security:</strong> profile editing implements strict authorization and prevents unauthorized modifications.\n        </div>\n    `;
+    %>
+    <%- include('partials/hint-button', { pageName, hints }) %>
+</body>
+</html>

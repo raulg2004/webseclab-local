@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Register - Vulnerable Blog</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <div class="container">
+        <div class="auth-box">
+            <h1>Register</h1>
+            
+            <% if (error) { %>
+                <div class="error-message">
+                    <%= error %>
+                </div>
+            <% } %>
+            
+            <form action="/register" method="POST">
+                <div class="form-group">
+                    <label for="username">Username:</label>
+                    <input type="text" id="username" name="username" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="email">Email:</label>
+                    <input type="email" id="email" name="email" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="password">Password:</label>
+                    <input type="password" id="password" name="password" required>
+                </div>
+                
+                <button type="submit" class="btn">Register</button>
+            </form>
+            
+            <p class="auth-link">
+                Already have an account? <a href="/login">Login here</a>
+            </p>
+        </div>
+    </div>
+    
+    <% 
+    const pageName = 'Register Page';
+    const hints = `
+        <div class="hint-section">
+            <h4>sql injection in registration</h4>
+            <p>the registration form is also vulnerable to sql injection.</p>
+            <p><strong>exploit:</strong> you can inject sql in username, email, or password fields.</p>
+            <p>example username: <code>admin'); DROP TABLE users; --</code></p>
+            <p>this could potentially delete the entire users table.</p>
+        </div>
+        
+        <div class="hint-section">
+            <h4>no input validation</h4>
+            <p>there's no validation on email format, password strength, or username requirements.</p>
+            <p><strong>exploit:</strong> you can register with invalid emails, weak passwords, or duplicate usernames.</p>
+        </div>
+        
+        <div class="hint-section">
+            <h4>plaintext password storage</h4>
+            <p>passwords are stored directly in the database without any hashing.</p>
+            <p>anyone with database access can see all user passwords in plain text.</p>
+        </div>
+        
+        <div class="hint-warning">
+            <strong>warning:</strong> these vulnerabilities are intentional for educational purposes.
+        </div>
+    `;
+    %>
+    <%- include('partials/hint-button', { pageName, hints }) %>
+</body>
+</html>

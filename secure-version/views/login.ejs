@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Vulnerable Blog</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <div class="container">
+        <div class="auth-box">
+            <h1>Login</h1>
+            
+            <% if (error) { %>
+                <div class="error-message">
+                    <%= error %>
+                </div>
+            <% } %>
+            
+            <form action="/login" method="POST">
+                <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                
+                <div class="form-group">
+                    <label for="username">Username:</label>
+                    <input type="text" id="username" name="username" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="password">Password:</label>
+                    <input type="password" id="password" name="password" required>
+                </div>
+                
+                <button type="submit" class="btn">Login</button>
+            </form>
+            
+            <p class="auth-link">
+                Don't have an account? <a href="/register">Register here</a>
+            </p>
+            <div class="guest-divider">or</div>
+            <a href="/guest-login" class="btn btn-guest">Browse as Guest</a>
+        </div>
+    </div>
+    
+    <% 
+    const pageName = 'Login Page';
+    const hints = `
+        <div class="hint-section">
+            <h4>sql injection protection</h4>
+            <p><strong>why the attack fails:</strong> all database queries use parameterized statements with bound parameters.</p>
+            <p>trying <code>admin' -- </code> as username just searches for that exact username (which doesn't exist).</p>
+            <pre>db.get("SELECT * FROM users WHERE username = ?", [username])</pre>
+            <p>the <code>?</code> placeholder safely escapes all special characters, preventing sql injection.</p>
+        </div>
+        
+        <div class="hint-section">
+            <h4>rate limiting protection</h4>
+            <p><strong>why brute force fails:</strong> rate limiting middleware blocks excessive requests.</p>
+            <p>after 5 failed login attempts within 15 minutes from the same ip, you get blocked for 15 minutes.</p>
+            <p>this makes brute force attacks impractical - an attacker would need years to try common passwords.</p>
+        </div>
+        
+        <div class="hint-section">
+            <h4>password hashing with bcrypt</h4>
+            <p><strong>why plaintext attack fails:</strong> passwords are hashed using bcrypt with salt rounds = 10.</p>
+            <p>even with database access, you only see hashes like:</p>
+            <pre>$2b$10$rN7XZqKj.../encrypted_hash...</pre>
+            <p>bcrypt is intentionally slow and uses unique salts, making rainbow table and brute force attacks infeasible.</p>
+        </div>
+        
+        <div class="hint-success">
+            <strong>security:</strong> this login form implements industry-standard protections against common authentication attacks.
+        </div>
+    `;
+    %>
+    <%- include('partials/hint-button', { pageName, hints }) %>
+</body>
+</html>

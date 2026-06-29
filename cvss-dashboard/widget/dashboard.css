@@ -1,0 +1,318 @@
+/*cvss dashboard styles - used by exploit-log.ejs and exploit-badge.ejs*/
+
+/*floating exploit badge (on every page)*/
+.exploit-badge {
+    position: fixed;
+    bottom: 28px;
+    right: 28px;
+    z-index: 998;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 13px 18px;
+    background: #111110;
+    color: #f4f4f2;
+    text-decoration: none;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    border: none;
+    transition: background 0.2s;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.18);
+}
+
+.exploit-badge:hover {
+    background: #d63b2a;
+    color: #fff;
+}
+
+.exploit-badge-count {
+    background: #d63b2a;
+    color: #fff;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 7px;
+    min-width: 22px;
+    text-align: center;
+    border-radius: 0;
+    display: inline-block;
+}
+
+.exploit-badge-count.count-zero {
+    background: #6b6b67;
+}
+
+/*dashboard page layout*/
+.cvss-dashboard {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 40px 24px 80px;
+}
+
+.cvss-dashboard-header {
+    margin-bottom: 40px;
+    border-bottom: 1px solid #d8d8d4;
+    padding-bottom: 24px;
+}
+
+.cvss-dashboard-header h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: 28px;
+    font-weight: 800;
+    color: #111110;
+    letter-spacing: -0.03em;
+    margin-bottom: 8px;
+}
+
+.cvss-dashboard-header p {
+    font-size: 14px;
+    color: #6b6b67;
+    margin-bottom: 16px;
+}
+
+.cvss-dashboard-meta {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.cvss-stat {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.cvss-stat-value {
+    font-family: 'DM Mono', monospace;
+    font-size: 24px;
+    font-weight: 600;
+    color: #111110;
+}
+
+.cvss-stat-label {
+    font-size: 11px;
+    font-family: 'DM Sans', sans-serif;
+    color: #b8b8b4;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+}
+
+.cvss-clear-btn {
+    margin-left: auto;
+    background: none;
+    border: 1px solid #d8d8d4;
+    color: #6b6b67;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    padding: 7px 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.cvss-clear-btn:hover {
+    border-color: #d63b2a;
+    color: #d63b2a;
+}
+
+/*empty state*/
+.cvss-empty {
+    text-align: center;
+    padding: 60px 20px;
+    border: 1px dashed #d8d8d4;
+}
+
+.cvss-empty-icon {
+    font-size: 40px;
+    margin-bottom: 16px;
+    display: block;
+}
+
+.cvss-empty h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: 18px;
+    font-weight: 700;
+    color: #111110;
+    margin-bottom: 8px;
+}
+
+.cvss-empty p {
+    color: #6b6b67;
+    font-size: 13px;
+    max-width: 380px;
+    margin: 0 auto;
+}
+
+/*exploit cards*/
+.exploit-list {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.exploit-card {
+    border: 1px solid #d8d8d4;
+    background: #fff;
+    overflow: hidden;
+}
+
+.exploit-card-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 18px 22px;
+    border-bottom: 1px solid #d8d8d4;
+    flex-wrap: wrap;
+}
+
+.exploit-severity {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex-shrink: 0;
+    min-width: 70px;
+}
+
+.exploit-score {
+    font-family: 'DM Mono', monospace;
+    font-size: 28px;
+    font-weight: 600;
+    line-height: 1;
+}
+
+.exploit-severity-label {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    margin-top: 3px;
+}
+
+/*severity colours*/
+.severity-critical .exploit-score { color: #c0392b; }
+.severity-critical .exploit-severity-label { color: #c0392b; }
+
+.severity-high .exploit-score { color: #d63b2a; }
+.severity-high .exploit-severity-label { color: #d63b2a; }
+
+.severity-medium .exploit-score { color: #e67e22; }
+.severity-medium .exploit-severity-label { color: #e67e22; }
+
+.severity-low .exploit-score { color: #27ae60; }
+.severity-low .exploit-severity-label { color: #27ae60; }
+
+.exploit-title-group {
+    flex: 1;
+    min-width: 0;
+}
+
+.exploit-name {
+    font-family: 'Syne', sans-serif;
+    font-size: 16px;
+    font-weight: 700;
+    color: #111110;
+    letter-spacing: -0.01em;
+    margin-bottom: 5px;
+}
+
+.exploit-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.exploit-tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: #6b6b67;
+    background: #eeede9;
+    padding: 2px 8px;
+    letter-spacing: 0.04em;
+}
+
+.exploit-tag-page {
+    background: #f5e8e6;
+    color: #d63b2a;
+}
+
+.exploit-timestamp {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: #b8b8b4;
+    margin-left: auto;
+    white-space: nowrap;
+    align-self: flex-start;
+}
+
+/*exploit card body*/
+.exploit-card-body {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+}
+
+.exploit-field {
+    padding: 16px 22px;
+    border-bottom: 1px solid #eeede9;
+    border-right: 1px solid #eeede9;
+}
+
+.exploit-field:nth-child(2n) {
+    border-right: none;
+}
+
+.exploit-field-label {
+    font-size: 10px;
+    font-family: 'DM Mono', monospace;
+    color: #b8b8b4;
+    text-transform: uppercase;
+    letter-spacing: 0.07em;
+    margin-bottom: 6px;
+}
+
+.exploit-field-value {
+    font-size: 13px;
+    font-family: 'DM Sans', sans-serif;
+    color: #111110;
+    line-height: 1.5;
+}
+
+.exploit-field-value.mono {
+    font-family: 'DM Mono', monospace;
+    font-size: 11.5px;
+    background: #eeede9;
+    padding: 8px 10px;
+    margin-top: 4px;
+    border-left: 2px solid #d63b2a;
+    white-space: pre-wrap;
+    word-break: break-all;
+}
+
+.exploit-vector {
+    grid-column: 1 / -1;
+    border-right: none;
+}
+
+.exploit-vector .exploit-field-value {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: #6b6b67;
+}
+
+/*back link*/
+.cvss-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    font-family: 'DM Sans', sans-serif;
+    color: #6b6b67;
+    text-decoration: none;
+    margin-bottom: 28px;
+}
+
+.cvss-back:hover {
+    color: #111110;
+}

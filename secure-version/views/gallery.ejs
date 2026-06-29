@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>File Gallery - Secure Blog</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+    <div class="container">
+        <header class="header">
+            <h1>File Gallery</h1>
+            <div class="user-info">
+                <a href="/upload" class="btn btn-small">Upload File</a>
+                <a href="/dashboard" class="btn btn-small">Dashboard</a>
+            </div>
+        </header>
+
+        <main class="main-content">
+            <% if (files && files.length > 0) { %>
+                <div class="gallery-grid">
+                    <% files.forEach(function(file) { %>
+                        <div class="gallery-item">
+                            <% if (file.mime_type && file.mime_type.startsWith('image/')) { %>
+                                <img src="/upload/file/<%= file.filename %>" alt="<%= file.original_name %>">
+                            <% } else { %>
+                                <div class="file-icon">PDF</div>
+                            <% } %>
+                            <div class="file-name"><%= file.original_name %></div>
+                            <div class="file-info">
+                                Uploaded by: <%= file.username %><br>
+                                Size: <%= (file.file_size / 1024).toFixed(2) %> KB<br>
+                                Date: <%= new Date(file.uploaded_at).toLocaleDateString('ro-RO') %>
+                            </div>
+                            <div class="file-actions">
+                                <% if (file.user_id == currentUserId || file.is_public) { %>
+                                    <a href="/upload/file/<%= file.filename %>" class="file-link" download>Download</a>
+                                <% } %>
+                                <% if (file.user_id == currentUserId) { %>
+                                    <form action="/upload/toggle-visibility/<%= file.filename %>" method="POST" class="toggle-form">
+                                        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                                        <button type="submit" class="toggle-btn">
+                                            <%= file.is_public ? 'Make Private' : 'Make Public' %>
+                                        </button>
+                                    </form>
+                                <% } %>
+                            </div>
+                        </div>
+                    <% }); %>
+                </div>
+            <% } else { %>
+                <p class="no-posts">No files uploaded yet.</p>
+            <% } %>
+        </main>
+    </div>
+
+    <%
+    const pageName = 'File Gallery';
+    const hints = `
+        <div class="hint-section">
+            <h4>file visibility control</h4>
+            <p><strong>protection:</strong> files are private by default — only the owner can see and download them.</p>
+            <p>owners can make individual files public so other authenticated users can view them.</p>
+        </div>
+
+        <div class="hint-section">
+            <h4>file type validation</h4>
+            <p><strong>protection:</strong> only safe file types (images and pdfs) are allowed for upload.</p>
+            <p>executable files, scripts, and dangerous file types are blocked.</p>
+        </div>
+
+        <div class="hint-section">
+            <h4>randomized filenames</h4>
+            <p><strong>protection:</strong> uploaded files get cryptographically random names to prevent:</p>
+            <ul>
+                <li>path traversal attacks</li>
+                <li>filename collision</li>
+                <li>predictable file locations</li>
+            </ul>
+        </div>
+
+        <div class="hint-section">
+            <h4>content-disposition headers</h4>
+            <p><strong>protection:</strong> files are served with proper headers to force download instead of execution.</p>
+        </div>
+
+        <div class="hint-success">
+            <strong>security:</strong> file access is controlled by ownership and explicit public sharing.
+        </div>
+    `;
+    %>
+    <%- include('partials/hint-button', { pageName, hints }) %>
+</body>
+</html>
