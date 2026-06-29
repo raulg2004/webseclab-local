@@ -114,16 +114,38 @@ A chat widget appears in both apps. It explains the vulnerability on the page yo
    ```
 3. Restart the apps. The tutor now answers via the cloud.
 
-### Option B — Fully self-hosted (no external API)
-The fine-tuned model file (`.gguf`, ~3 GB) is **not** included — it's too large for git. To run the tutor offline:
-1. Install **[Ollama](https://ollama.com)** and the Python deps:
+### Option B — Use my fine-tuned model, fully offline (no API key)
+This runs **my own fine-tuned security tutor** entirely on your machine. The model file (`.gguf`, ~3 GB) is **not** in the repo because it's too large for git — you download it separately, once.
+
+1. **Install [Ollama](https://ollama.com)** (it runs the model) and the Python deps for retrieval:
    ```bash
    pip install -r chatbot/model/requirements.txt
    ```
-2. Provide a `webseclab-tutor` Ollama model (build it from the fine-tuned GGUF via `chatbot/Modelfile`, or point the `Modelfile` at any compatible local model).
-3. Start the apps — they automatically launch the RAG inference server (`chatbot/model/serve.py`, port **5001**). As long as Ollama is serving `webseclab-tutor`, the tutor works fully offline.
 
-> Priority order: the apps try the **local model** first, then fall back to **OpenRouter**.
+2. **Download the fine-tuned model** (~3 GB) and save it as **`webseclab-qwen-q8_0.gguf`** inside the **`chatbot/`** folder (next to `Modelfile`):
+
+   👉 **[Download the model (Google Drive)](https://drive.google.com/file/d/1Zztm7v3arAkBGmCUb4TDJE0rvgduXU6u/view?usp=sharing)**
+
+   Or grab it from the terminal with [`gdown`](https://pypi.org/project/gdown/) (handles Drive's large-file confirmation automatically):
+   ```bash
+   pip install gdown
+   gdown 1Zztm7v3arAkBGmCUb4TDJE0rvgduXU6u -O chatbot/webseclab-qwen-q8_0.gguf
+   ```
+
+3. **Register it with Ollama** (one command — `Modelfile` already points at that file):
+   ```bash
+   cd chatbot
+   ollama create webseclab-tutor -f Modelfile
+   cd ..
+   ```
+
+4. **Start the tutor.** Either just run the apps (`npm start` auto-launches the RAG server `chatbot/model/serve.py` on port **5001**), or start it standalone:
+   ```bash
+   ./chatbot/model/run-ai.sh
+   ```
+   As long as Ollama is serving `webseclab-tutor`, the tutor works fully offline.
+
+> Priority order: the apps try your **local model** first, then fall back to **OpenRouter** if it's not running. So you can set up either option — or both.
 
 ---
 

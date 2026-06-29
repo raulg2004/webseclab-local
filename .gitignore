@@ -19,9 +19,6 @@ node_modules/
 # python cache
 **/__pycache__/
 
-# local AI launch script (may contain a shared secret)
-chatbot/model/run-ai.sh
-
 # misc
 .DS_Store
 **/.DS_Store
